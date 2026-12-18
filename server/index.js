@@ -2,23 +2,31 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+
 import { connectDB } from "./db.js";
+
 import Service from "./models/Service.js";
 import Counter from "./models/Counter.js";
 import Token from "./models/Token.js";
 import OfficeSettings from "./models/OfficeSettings.js";
+
+import serviceRoutes from "./routes/services.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors({
-    origin: "http://localhost:5173"
-}));
+// Middleware
+app.use(
+    cors({
+        origin: "http://localhost:5173"
+    })
+);
 
 app.use(express.json());
 
+// Health check
 app.get("/api/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
 
@@ -28,6 +36,60 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// API routes
+app.use("/api/services", serviceRoutes);
+
+// Handle unknown routes
+app.use((req, res) => {
+    res.status(404).json({
+        message: "Route not found"
+    });
+});
+
+// Centralized error handler
+app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    if (error.name === "ValidationError") {
+        return res.status(400).json({
+            message: error.message
+        });
+    }
+
+    if (error.name === "CastError") {
+        return res.status(400).json({
+            message: "Invalid resource identifier"
+        });
+    }
+
+    if (error.code === 11000) {
+        return res.status(409).json({
+            message: "Resource conflicts with existing data"
+        });
+    }
+
+    const status =
+        Number.isInteger(error.status) &&
+            error.status >= 400 &&
+            error.status <= 599
+            ? error.status
+            : 500;
+
+    if (status >= 500) {
+        console.error(error);
+    }
+
+    res.status(status).json({
+        message:
+            status === 500
+                ? "Internal server error"
+                : error.message
+    });
+});
+
+// Start server
 async function startServer() {
     try {
         await connectDB();
@@ -42,10 +104,12 @@ async function startServer() {
         console.log("Database models and indexes initialized");
 
         app.listen(PORT, "127.0.0.1", () => {
-            console.log(`Server running on http://localhost:${PORT}`);
+            console.log(
+                `Server running at http://localhost:${PORT}`
+            );
         });
     } catch (error) {
-        console.error("Startup failed:", error.message);
+        console.error("Server startup failed:", error);
         process.exit(1);
     }
 }
