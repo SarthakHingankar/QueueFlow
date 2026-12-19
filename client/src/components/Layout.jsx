@@ -34,6 +34,10 @@ export default function Layout() {
                         <NavLink to="/my-tokens" className={navClass}>
                             My tokens
                         </NavLink>
+
+                        <NavLink to="/counter" className={navClass}>
+                            Counter
+                        </NavLink>
                     </div>
                 </nav>
             </header>

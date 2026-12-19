@@ -12,6 +12,7 @@ import {
 import Token from "../models/Token.js";
 import Service from "../models/Service.js";
 import OfficeSettings from "../models/OfficeSettings.js";
+import Counter from "../models/Counter.js";
 
 import {
     getAvailabilityContext,
@@ -242,13 +243,22 @@ router.get("/:id", authenticateToken, async (req, res, next) => {
     try {
         const token = req.token;
 
-        const service = await Service.findById(token.serviceId)
-            .select("name code description defaultDuration")
-            .lean();
+        const [service, counter] = await Promise.all([
+            Service.findById(token.serviceId)
+                .select("name code description defaultDuration")
+                .lean(),
+
+            token.counterId
+                ? Counter.findById(token.counterId)
+                    .select("name")
+                    .lean()
+                : Promise.resolve(null)
+        ]);
 
         res.json({
             token: formatToken(token),
-            service
+            service,
+            counter
         });
     } catch (error) {
         next(error);
@@ -264,7 +274,9 @@ router.post(
             const token = await Token.findOneAndUpdate(
                 {
                     _id: req.token._id,
-                    status: "WAITING"
+                    status: {
+                        $in: ["WAITING", "CALLED"]
+                    }
                 },
                 {
                     $set: {
@@ -280,7 +292,7 @@ router.post(
 
             if (!token) {
                 return res.status(409).json({
-                    message: "Only waiting tokens can be cancelled"
+                    message: "Only waiting or called tokens can be cancelled"
                 });
             }
 
@@ -291,6 +303,96 @@ router.post(
             next(error);
         }
     }
+);
+
+function transitionToken({
+    from,
+    to,
+    timestampField
+}) {
+    return async (req, res, next) => {
+        try {
+            const { id } = req.params;
+
+            if (!mongoose.isObjectIdOrHexString(id)) {
+                return res.status(400).json({
+                    message: "Invalid token ID"
+                });
+            }
+
+            const token = await Token.findOneAndUpdate(
+                {
+                    _id: id,
+                    status: from,
+                    counterId: { $type: "objectId" }
+                },
+                {
+                    $set: {
+                        status: to,
+                        [timestampField]: new Date()
+                    }
+                },
+                {
+                    returnDocument: "after",
+                    runValidators: true
+                }
+            );
+
+            if (!token) {
+                const existing = await Token.findById(id)
+                    .select("status counterId")
+                    .lean();
+
+                if (!existing) {
+                    return res.status(404).json({
+                        message: "Token not found"
+                    });
+                }
+
+                return res.status(409).json({
+                    message: `Cannot transition token from ${existing.status} to ${to}`,
+                    currentStatus: existing.status,
+                    requiredStatus: from
+                });
+            }
+
+            res.json({
+                token: formatToken(token)
+            });
+        } catch (error) {
+            next(error);
+        }
+    };
+}
+
+// POST /api/tokens/:id/start
+router.post(
+    "/:id/start",
+    transitionToken({
+        from: "CALLED",
+        to: "SERVING",
+        timestampField: "startedAt"
+    })
+);
+
+// POST /api/tokens/:id/complete
+router.post(
+    "/:id/complete",
+    transitionToken({
+        from: "SERVING",
+        to: "COMPLETED",
+        timestampField: "completedAt"
+    })
+);
+
+// POST /api/tokens/:id/no-show
+router.post(
+    "/:id/no-show",
+    transitionToken({
+        from: "CALLED",
+        to: "NO_SHOW",
+        timestampField: "noShowAt"
+    })
 );
 
 export default router;

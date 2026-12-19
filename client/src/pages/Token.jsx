@@ -218,14 +218,29 @@ function TokenDetails({ id, trackingKey }) {
                     {token.tokenNumber}
                 </h1>
 
+                {["CALLED", "SERVING"].includes(token.status) &&
+                    data.counter && (
+                        <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-5 text-center">
+                            <p className="text-sm font-medium text-blue-700">
+                                {token.status === "CALLED"
+                                    ? "Please proceed to"
+                                    : "You are being served at"}
+                            </p>
+
+                            <p className="mt-2 text-3xl font-bold text-blue-900">
+                                {data.counter.name}
+                            </p>
+                        </div>
+                    )}
+
                 <div className="mt-5 text-center">
                     <span
                         className={`rounded-full px-4 py-2 text-sm font-medium ${token.status === "CANCELLED" ||
-                                token.status === "NO_SHOW"
-                                ? "bg-red-50 text-red-700"
-                                : token.status === "COMPLETED"
-                                    ? "bg-green-50 text-green-700"
-                                    : "bg-blue-50 text-blue-700"
+                            token.status === "NO_SHOW"
+                            ? "bg-red-50 text-red-700"
+                            : token.status === "COMPLETED"
+                                ? "bg-green-50 text-green-700"
+                                : "bg-blue-50 text-blue-700"
                             }`}
                     >
                         {STATUS_LABELS[token.status] || token.status}
@@ -278,7 +293,7 @@ function TokenDetails({ id, trackingKey }) {
                     Refresh status
                 </button>
 
-                {token.status === "WAITING" && (
+                {["WAITING", "CALLED"].includes(token.status) && (
                     <div className="mt-4">
                         {confirmCancel ? (
                             <div className="rounded-lg border border-red-200 bg-red-50 p-4">

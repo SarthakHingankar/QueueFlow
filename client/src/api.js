@@ -68,3 +68,38 @@ export function cancelToken(id, trackingKey) {
         }
     );
 }
+
+export function getCounter(name, signal) {
+    return request(
+        `/counters/${encodeURIComponent(name)}`,
+        { signal }
+    );
+}
+
+export function callNextToken(counterId) {
+    return request(
+        `/counters/${encodeURIComponent(counterId)}/call-next`,
+        { method: "POST" }
+    );
+}
+
+export function startService(tokenId) {
+    return request(
+        `/tokens/${encodeURIComponent(tokenId)}/start`,
+        { method: "POST" }
+    );
+}
+
+export function completeService(tokenId) {
+    return request(
+        `/tokens/${encodeURIComponent(tokenId)}/complete`,
+        { method: "POST" }
+    );
+}
+
+export function markNoShow(tokenId) {
+    return request(
+        `/tokens/${encodeURIComponent(tokenId)}/no-show`,
+        { method: "POST" }
+    );
+}
