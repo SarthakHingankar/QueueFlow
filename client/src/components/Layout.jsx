@@ -1,4 +1,8 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import {
+    Link,
+    NavLink,
+    Outlet
+} from "react-router-dom";
 
 export default function Layout() {
     function navClass({ isActive }) {
@@ -10,7 +14,7 @@ export default function Layout() {
     return (
         <div className="flex min-h-screen flex-col bg-slate-50">
             <header className="border-b border-slate-200 bg-white">
-                <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+                <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
                     <Link
                         to="/"
                         className="text-xl font-bold text-slate-900"
@@ -18,13 +22,17 @@ export default function Layout() {
                         QueueFlow
                     </Link>
 
-                    <div className="flex items-center gap-6 text-sm">
+                    <div className="flex flex-wrap items-center gap-4 text-sm sm:gap-6">
                         <NavLink to="/" end className={navClass}>
                             Home
                         </NavLink>
 
                         <NavLink to="/services" className={navClass}>
                             Services
+                        </NavLink>
+
+                        <NavLink to="/my-tokens" className={navClass}>
+                            My tokens
                         </NavLink>
                     </div>
                 </nav>

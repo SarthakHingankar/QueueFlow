@@ -6,8 +6,11 @@ import {
 } from "react-router-dom";
 
 import Layout from "./components/Layout.jsx";
-import Home from "./components/Home.jsx";
-import Services from "./components/Services.jsx";
+
+import Home from "./pages/Home.jsx";
+import Services from "./pages/Services.jsx";
+import Token from "./pages/Token.jsx";
+import MyTokens from "./pages/MyTokens.jsx";
 
 function NotFound() {
   return (
@@ -40,6 +43,16 @@ export default function App() {
           <Route
             path="services"
             element={<Services />}
+          />
+
+          <Route
+            path="token/:id"
+            element={<Token />}
+          />
+
+          <Route
+            path="my-tokens"
+            element={<MyTokens />}
           />
 
           <Route path="*" element={<NotFound />} />

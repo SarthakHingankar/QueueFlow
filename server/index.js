@@ -11,6 +11,7 @@ import Token from "./models/Token.js";
 import OfficeSettings from "./models/OfficeSettings.js";
 
 import serviceRoutes from "./routes/services.js";
+import tokenRoutes from "./routes/tokens.js";
 
 dotenv.config();
 
@@ -38,6 +39,7 @@ app.get("/api/health", (req, res) => {
 
 // API routes
 app.use("/api/services", serviceRoutes);
+app.use("/api/tokens", tokenRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

@@ -12,42 +12,54 @@ export default function Home() {
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-                Browse citizen services and check their availability
-                before visiting the service centre.
+                Browse citizen services, join a queue remotely and
+                track your token without creating an account.
             </p>
 
-            <Link
-                to="/services"
-                className="mt-8 inline-flex rounded-lg bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800"
-            >
-                Browse services
-            </Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                    to="/services"
+                    className="rounded-lg bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800"
+                >
+                    Browse services
+                </Link>
+
+                <Link
+                    to="/my-tokens"
+                    className="rounded-lg border border-slate-300 bg-white px-6 py-3 font-medium text-slate-700 hover:bg-slate-100"
+                >
+                    My tokens
+                </Link>
+            </div>
 
             <div className="mt-16 grid gap-6 sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                     <h2 className="font-semibold text-slate-900">
                         Choose a service
                     </h2>
+
                     <p className="mt-2 text-sm text-slate-600">
-                        Find the assistance you need.
+                        Find the assistance you need and check availability.
                     </p>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                     <h2 className="font-semibold text-slate-900">
-                        Check availability
+                        Join the queue
                     </h2>
+
                     <p className="mt-2 text-sm text-slate-600">
-                        See which services are accepting citizens.
+                        Generate your token remotely without registration.
                     </p>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                     <h2 className="font-semibold text-slate-900">
-                        Plan your visit
+                        Track your token
                     </h2>
+
                     <p className="mt-2 text-sm text-slate-600">
-                        Check service information before travelling.
+                        Check your status and return to saved tokens at any time.
                     </p>
                 </div>
             </div>

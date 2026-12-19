@@ -40,3 +40,31 @@ export function getService(id, signal) {
         signal
     });
 }
+
+export function createToken(serviceId) {
+    return request("/tokens", {
+        method: "POST",
+        body: JSON.stringify({ serviceId })
+    });
+}
+
+export function getToken(id, trackingKey, signal) {
+    return request(`/tokens/${encodeURIComponent(id)}`, {
+        signal,
+        headers: {
+            Authorization: `Bearer ${trackingKey}`
+        }
+    });
+}
+
+export function cancelToken(id, trackingKey) {
+    return request(
+        `/tokens/${encodeURIComponent(id)}/cancel`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${trackingKey}`
+            }
+        }
+    );
+}
