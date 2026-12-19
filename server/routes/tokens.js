@@ -19,6 +19,8 @@ import {
     getServiceAvailability
 } from "../availability.js";
 
+import { getTokenEstimate } from "../queueData.js";
+
 const router = express.Router();
 
 // Request validation
@@ -239,31 +241,43 @@ router.post("/", joinLimiter, async (req, res, next) => {
 });
 
 // GET /api/tokens/:id
-router.get("/:id", authenticateToken, async (req, res, next) => {
-    try {
-        const token = req.token;
+router.get(
+    "/:id",
+    authenticateToken,
+    async (req, res, next) => {
+        try {
+            const token = req.token;
 
-        const [service, counter] = await Promise.all([
-            Service.findById(token.serviceId)
-                .select("name code description defaultDuration")
-                .lean(),
+            const [service, counter, estimate] =
+                await Promise.all([
+                    Service.findById(token.serviceId)
+                        .select(
+                            "name code description defaultDuration"
+                        )
+                        .lean(),
 
-            token.counterId
-                ? Counter.findById(token.counterId)
-                    .select("name")
-                    .lean()
-                : Promise.resolve(null)
-        ]);
+                    token.counterId
+                        ? Counter.findById(token.counterId)
+                            .select("name")
+                            .lean()
+                        : Promise.resolve(null),
 
-        res.json({
-            token: formatToken(token),
-            service,
-            counter
-        });
-    } catch (error) {
-        next(error);
+                    token.status === "WAITING"
+                        ? getTokenEstimate(token._id)
+                        : Promise.resolve(null)
+                ]);
+
+            res.json({
+                token: formatToken(token),
+                service,
+                counter,
+                estimate
+            });
+        } catch (error) {
+            next(error);
+        }
     }
-});
+);
 
 // POST /api/tokens/:id/cancel
 router.post(

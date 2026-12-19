@@ -13,6 +13,7 @@ import OfficeSettings from "./models/OfficeSettings.js";
 import serviceRoutes from "./routes/services.js";
 import tokenRoutes from "./routes/tokens.js";
 import counterRoutes from "./routes/counters.js";
+import queueRoutes from "./routes/queue.js";
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/services", serviceRoutes);
 app.use("/api/tokens", tokenRoutes);
 app.use("/api/counters", counterRoutes);
+app.use("/api/queue", queueRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
