@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 
 import Service from "../models/Service.js";
+import OfficeSettings from "../models/OfficeSettings.js";
 
 import {
     getAvailabilityContext,
@@ -10,7 +11,8 @@ import {
 
 import {
     getQueueSnapshot,
-    estimateNewToken
+    estimateNewToken,
+    estimateNewTokenFromSnapshot
 } from "../queueData.js";
 
 const router = express.Router();
@@ -72,6 +74,7 @@ router.get("/", async (req, res, next) => {
             waitingByService: snapshot.services.map(
                 (service) => ({
                     serviceId: service._id,
+
                     waitingCount:
                         waitingByService.get(
                             String(service._id)
@@ -87,7 +90,95 @@ router.get("/", async (req, res, next) => {
     }
 });
 
-// Estimate waiting time before joining.
+// Batch service discovery and estimation.
+router.get("/estimates", async (req, res, next) => {
+    try {
+        const [snapshot, office] = await Promise.all([
+            getQueueSnapshot(),
+
+            OfficeSettings.findById("office")
+                .select("acceptingTokens")
+                .lean()
+        ]);
+
+        if (!office) {
+            return res.status(503).json({
+                message: "Office settings are unavailable"
+            });
+        }
+
+        // Derive availability from the same counter data
+        // used by the estimation engine.
+        const counterCounts = new Map();
+
+        for (const counter of snapshot.counters) {
+            for (const serviceId of counter.supportedServices) {
+                const id = String(serviceId);
+
+                counterCounts.set(
+                    id,
+                    (counterCounts.get(id) ?? 0) + 1
+                );
+            }
+        }
+
+        const context = {
+            acceptingTokens: office.acceptingTokens,
+            counterCounts
+        };
+
+        const estimatedAt =
+            new Date(snapshot.now).toISOString();
+
+        const services = snapshot.services
+            .filter((service) => service.isActive)
+            .sort((a, b) =>
+                a.name.localeCompare(b.name)
+            )
+            .map((service) => {
+                const availability =
+                    getServiceAvailability(service, context);
+
+                const serviceDetails = {
+                    _id: service._id,
+                    name: service.name,
+                    code: service.code,
+                    description: service.description,
+                    defaultDuration: service.defaultDuration,
+                    ...availability
+                };
+
+                if (!availability.available) {
+                    return {
+                        ...serviceDetails,
+                        estimatedWaitSeconds: null,
+                        peopleAhead: null,
+                        estimatedAt
+                    };
+                }
+
+                const estimate =
+                    estimateNewTokenFromSnapshot(
+                        service._id,
+                        snapshot
+                    );
+
+                return {
+                    ...serviceDetails,
+                    ...estimate
+                };
+            });
+
+        res.json({
+            services,
+            estimatedAt
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+// Estimate waiting time for an individual service.
 router.get(
     "/estimate/:serviceId",
     async (req, res, next) => {
@@ -124,8 +215,10 @@ router.get(
                     available: false,
                     estimatedWaitSeconds: null,
                     peopleAhead: null,
+
                     unavailableReason:
                         availability.unavailableReason,
+
                     estimatedAt: new Date().toISOString()
                 });
             }
@@ -141,6 +234,7 @@ router.get(
                 serviceId: service._id,
                 available,
                 ...estimate,
+
                 unavailableReason: available
                     ? null
                     : "No active counters support this service"

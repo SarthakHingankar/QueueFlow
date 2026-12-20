@@ -498,3 +498,487 @@ test("I15: existing inactive-service tokens retain estimates", async () => {
         1
     );
 });
+
+// --------------------------------------------------
+// Batch service estimation
+// --------------------------------------------------
+
+async function batchEstimate() {
+    return request("/queue/estimates");
+}
+
+function findBatchService(body, serviceId) {
+    const service = body.services.find(
+        (item) =>
+            String(item._id) === String(serviceId)
+    );
+
+    assert.ok(
+        service,
+        `Service ${serviceId} missing from batch response`
+    );
+
+    return service;
+}
+
+// --------------------------------------------------
+// I16: Empty queue and service metadata
+// --------------------------------------------------
+
+test("I16: batch estimation returns all active services with zero wait", async () => {
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+    assert.ok(Array.isArray(body.services));
+    assert.equal(body.services.length, 2);
+
+    const income = findBatchService(
+        body,
+        incomeService._id
+    );
+
+    const verification = findBatchService(
+        body,
+        verificationService._id
+    );
+
+    assert.equal(
+        income.name,
+        incomeService.name
+    );
+
+    assert.equal(income.code, "INC");
+    assert.equal(income.defaultDuration, 600);
+
+    assert.equal(
+        verification.name,
+        verificationService.name
+    );
+
+    assert.equal(verification.code, "VER");
+    assert.equal(verification.defaultDuration, 480);
+
+    for (const service of body.services) {
+        assert.equal(service.available, true);
+        assert.equal(service.activeCounterCount, 1);
+        assert.equal(service.estimatedWaitSeconds, 0);
+        assert.equal(service.peopleAhead, 0);
+        assert.equal(service.unavailableReason, null);
+
+        assert.equal(
+            typeof service.description,
+            "string"
+        );
+
+        assert.equal(
+            "predictedCounterId" in service,
+            false
+        );
+    }
+});
+
+// --------------------------------------------------
+// I17: Shared estimation timestamp
+// --------------------------------------------------
+
+test("I17: batch estimates share one snapshot timestamp", async () => {
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+
+    assert.equal(
+        typeof body.estimatedAt,
+        "string"
+    );
+
+    assert.ok(
+        Number.isFinite(
+            Date.parse(body.estimatedAt)
+        )
+    );
+
+    for (const service of body.services) {
+        assert.equal(
+            service.estimatedAt,
+            body.estimatedAt
+        );
+    }
+});
+
+// --------------------------------------------------
+// I18: Existing waiting workloads
+// --------------------------------------------------
+
+test("I18: batch estimation accounts for existing waiting tokens", async () => {
+    await createWaitingToken(incomeService._id);
+
+    await createWaitingToken(
+        verificationService._id
+    );
+
+    await createWaitingToken(incomeService._id);
+
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+
+    const income = findBatchService(
+        body,
+        incomeService._id
+    );
+
+    const verification = findBatchService(
+        body,
+        verificationService._id
+    );
+
+    assert.equal(income.available, true);
+    assert.equal(income.estimatedWaitSeconds, 1200);
+    assert.equal(income.peopleAhead, 2);
+
+    assert.equal(verification.available, true);
+
+    assert.equal(
+        verification.estimatedWaitSeconds,
+        480
+    );
+
+    assert.equal(
+        verification.peopleAhead,
+        1
+    );
+});
+
+// --------------------------------------------------
+// I19: Batch and individual estimate consistency
+// --------------------------------------------------
+
+test("I19: batch estimates match individual estimates under stable conditions", async () => {
+    await createWaitingToken(incomeService._id);
+
+    await createWaitingToken(
+        verificationService._id
+    );
+
+    await createWaitingToken(incomeService._id);
+
+    const batch = await batchEstimate();
+
+    assert.equal(batch.status, 200);
+
+    for (const service of batch.body.services) {
+        const individual = await estimate(
+            service._id
+        );
+
+        assert.equal(individual.status, 200);
+
+        assert.equal(
+            service.available,
+            individual.body.available
+        );
+
+        assert.equal(
+            service.estimatedWaitSeconds,
+            individual.body.estimatedWaitSeconds
+        );
+
+        assert.equal(
+            service.peopleAhead,
+            individual.body.peopleAhead
+        );
+
+        assert.equal(
+            service.unavailableReason,
+            individual.body.unavailableReason
+        );
+    }
+});
+
+// --------------------------------------------------
+// I20: Office closure
+// --------------------------------------------------
+
+test("I20: closed office makes all batch services unavailable", async () => {
+    await OfficeSettings.updateOne(
+        { _id: "office" },
+        {
+            $set: {
+                acceptingTokens: false
+            }
+        }
+    );
+
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+    assert.equal(body.services.length, 2);
+
+    for (const service of body.services) {
+        assert.equal(service.available, false);
+        assert.equal(service.estimatedWaitSeconds, null);
+        assert.equal(service.peopleAhead, null);
+        assert.equal(service.activeCounterCount, 1);
+
+        assert.equal(
+            service.unavailableReason,
+            "Office is not accepting new tokens"
+        );
+
+        assert.equal(
+            service.estimatedAt,
+            body.estimatedAt
+        );
+    }
+});
+
+// --------------------------------------------------
+// I21: Offline compatible counters
+// --------------------------------------------------
+
+test("I21: offline counters affect only unsupported services", async () => {
+    await Counter.updateOne(
+        { _id: incomeCounter._id },
+        {
+            $set: {
+                isActive: false
+            }
+        }
+    );
+
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+
+    const income = findBatchService(
+        body,
+        incomeService._id
+    );
+
+    const verification = findBatchService(
+        body,
+        verificationService._id
+    );
+
+    assert.equal(income.available, false);
+    assert.equal(income.activeCounterCount, 0);
+    assert.equal(income.estimatedWaitSeconds, null);
+    assert.equal(income.peopleAhead, null);
+
+    assert.equal(
+        income.unavailableReason,
+        "No active counters support this service"
+    );
+
+    assert.equal(verification.available, true);
+    assert.equal(verification.activeCounterCount, 1);
+
+    assert.equal(
+        verification.estimatedWaitSeconds,
+        0
+    );
+
+    assert.equal(verification.peopleAhead, 0);
+
+    assert.equal(
+        verification.unavailableReason,
+        null
+    );
+});
+
+// --------------------------------------------------
+// I22: Inactive service exclusion
+// --------------------------------------------------
+
+test("I22: inactive services are excluded from batch estimates", async () => {
+    await Service.updateOne(
+        { _id: incomeService._id },
+        {
+            $set: {
+                isActive: false
+            }
+        }
+    );
+
+    const { status, body } =
+        await batchEstimate();
+
+    assert.equal(status, 200);
+    assert.equal(body.services.length, 1);
+
+    assert.equal(
+        String(body.services[0]._id),
+        String(verificationService._id)
+    );
+
+    const inactiveService = body.services.find(
+        (service) =>
+            String(service._id) ===
+            String(incomeService._id)
+    );
+
+    assert.equal(inactiveService, undefined);
+});
+
+// --------------------------------------------------
+// I23: Database integrity
+// --------------------------------------------------
+
+test("I23: batch estimation does not modify database state", async () => {
+    await createWaitingToken(incomeService._id);
+
+    await createWaitingToken(
+        verificationService._id
+    );
+
+    async function readDatabaseState() {
+        const [
+            tokens,
+            counters,
+            services,
+            office
+        ] = await Promise.all([
+            Token.find()
+                .select("+trackingKeyHash")
+                .sort({ _id: 1 })
+                .lean(),
+
+            Counter.find()
+                .sort({ _id: 1 })
+                .lean(),
+
+            Service.find()
+                .sort({ _id: 1 })
+                .lean(),
+
+            OfficeSettings.findById("office")
+                .lean()
+        ]);
+
+        return {
+            tokens,
+            counters,
+            services,
+            office
+        };
+    }
+
+    const original =
+        await readDatabaseState();
+
+    const first = await batchEstimate();
+    const second = await batchEstimate();
+
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+
+    const current =
+        await readDatabaseState();
+
+    assert.deepEqual(current, original);
+
+    assert.equal(current.tokens.length, 2);
+
+    assert.equal(
+        current.office.lastTokenSequence,
+        2
+    );
+});
+
+// --------------------------------------------------
+// I24: Independent hypothetical simulations
+// --------------------------------------------------
+
+test("I24: batch estimates remain independent with overlapping counter capabilities", async () => {
+    // Configure one active counter to support
+    // both services.
+
+    await Counter.updateOne(
+        { _id: incomeCounter._id },
+        {
+            $set: {
+                supportedServices: [
+                    incomeService._id,
+                    verificationService._id
+                ]
+            }
+        }
+    );
+
+    await Counter.updateOne(
+        { _id: verificationCounter._id },
+        {
+            $set: {
+                isActive: false
+            }
+        }
+    );
+
+    // Both hypothetical tokens should receive
+    // zero wait when the shared counter is idle.
+    // They must not compete with each other.
+
+    const emptyBatch =
+        await batchEstimate();
+
+    assert.equal(emptyBatch.status, 200);
+
+    for (const service of emptyBatch.body.services) {
+        assert.equal(service.available, true);
+        assert.equal(service.activeCounterCount, 1);
+        assert.equal(service.estimatedWaitSeconds, 0);
+        assert.equal(service.peopleAhead, 0);
+    }
+
+    // Existing workloads:
+    // Income:       600 seconds
+    // Verification: 480 seconds
+    // Total:       1080 seconds
+
+    await createWaitingToken(incomeService._id);
+
+    await createWaitingToken(
+        verificationService._id
+    );
+
+    const loadedBatch =
+        await batchEstimate();
+
+    assert.equal(loadedBatch.status, 200);
+
+    const income = findBatchService(
+        loadedBatch.body,
+        incomeService._id
+    );
+
+    const verification = findBatchService(
+        loadedBatch.body,
+        verificationService._id
+    );
+
+    assert.equal(income.available, true);
+    assert.equal(verification.available, true);
+
+    assert.equal(
+        income.estimatedWaitSeconds,
+        1080
+    );
+
+    assert.equal(
+        verification.estimatedWaitSeconds,
+        1080
+    );
+
+    assert.equal(income.peopleAhead, 1);
+    assert.equal(verification.peopleAhead, 1);
+
+    assert.equal(
+        await Token.countDocuments(),
+        2
+    );
+});

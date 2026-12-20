@@ -103,3 +103,9 @@ export function markNoShow(tokenId) {
         { method: "POST" }
     );
 }
+
+export function getServiceEstimates(signal) {
+    return request("/queue/estimates", {
+        signal
+    });
+}

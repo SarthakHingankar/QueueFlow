@@ -5,24 +5,19 @@ import { estimateQueue } from "./queue.js";
 
 export async function getQueueSnapshot() {
     const [
-        waitingTokens,
-        activeTokens,
+        queueTokens,
         counters,
         services
     ] = await Promise.all([
         Token.find({
-            status: "WAITING"
-        })
-            .select("_id serviceId sequenceNumber")
-            .sort({ sequenceNumber: 1 })
-            .lean(),
-
-        Token.find({
-            status: { $in: ["CALLED", "SERVING"] }
+            status: {
+                $in: ["WAITING", "CALLED", "SERVING"]
+            }
         })
             .select(
-                "_id counterId serviceId status calledAt startedAt"
+                "_id serviceId sequenceNumber counterId status calledAt startedAt"
             )
+            .sort({ sequenceNumber: 1 })
             .lean(),
 
         Counter.find({
@@ -32,9 +27,22 @@ export async function getQueueSnapshot() {
             .lean(),
 
         Service.find()
-            .select("_id defaultDuration")
+            .select(
+                "_id name code description defaultDuration isActive"
+            )
             .lean()
     ]);
+
+    const waitingTokens = [];
+    const activeTokens = [];
+
+    for (const token of queueTokens) {
+        if (token.status === "WAITING") {
+            waitingTokens.push(token);
+        } else {
+            activeTokens.push(token);
+        }
+    }
 
     return {
         waitingTokens,
@@ -56,9 +64,11 @@ export async function getQueueEstimates() {
     };
 }
 
-export async function estimateNewToken(serviceId) {
-    const snapshot = await getQueueSnapshot();
-
+// Estimate a hypothetical token using existing queue data.
+export function estimateNewTokenFromSnapshot(
+    serviceId,
+    snapshot
+) {
     const hypotheticalTokenId = "__hypothetical__";
 
     const lastWaitingToken =
@@ -67,7 +77,9 @@ export async function estimateNewToken(serviceId) {
     const lastSequenceNumber =
         lastWaitingToken?.sequenceNumber ?? 0;
 
-    if (lastSequenceNumber >= Number.MAX_SAFE_INTEGER) {
+    if (
+        lastSequenceNumber >= Number.MAX_SAFE_INTEGER
+    ) {
         const error = new Error(
             "Unable to estimate a new token"
         );
@@ -102,10 +114,22 @@ export async function estimateNewToken(serviceId) {
     return {
         estimatedWaitSeconds:
             prediction.estimatedWaitSeconds,
+
         peopleAhead,
+
         estimatedAt:
             new Date(snapshot.now).toISOString()
     };
+}
+
+// Preserve the existing individual estimation API.
+export async function estimateNewToken(serviceId) {
+    const snapshot = await getQueueSnapshot();
+
+    return estimateNewTokenFromSnapshot(
+        serviceId,
+        snapshot
+    );
 }
 
 export async function getTokenEstimate(tokenId) {
@@ -119,8 +143,6 @@ export async function getTokenEstimate(tokenId) {
             String(waitingToken._id) === id
     );
 
-    // Token may have changed status since the
-    // authenticated token was initially retrieved.
     if (!token) {
         return null;
     }
@@ -148,7 +170,9 @@ export async function getTokenEstimate(tokenId) {
     return {
         estimatedWaitSeconds:
             prediction.estimatedWaitSeconds,
+
         peopleAhead,
+
         estimatedAt:
             new Date(snapshot.now).toISOString()
     };
