@@ -109,3 +109,66 @@ export function getServiceEstimates(signal) {
         signal
     });
 }
+
+// --------------------------------------------------
+// Administration API
+// --------------------------------------------------
+
+export function getOffice(signal) {
+    return request("/office", { signal });
+}
+
+export function updateOffice(changes) {
+    return request("/office", {
+        method: "PATCH",
+        body: JSON.stringify(changes)
+    });
+}
+
+export function getAllServices(signal) {
+    return request("/services?includeInactive=true", {
+        signal
+    });
+}
+
+export function createService(service) {
+    return request("/services", {
+        method: "POST",
+        body: JSON.stringify(service)
+    });
+}
+
+export function updateService(id, changes) {
+    return request(
+        `/services/${encodeURIComponent(id)}`,
+        {
+            method: "PATCH",
+            body: JSON.stringify(changes)
+        }
+    );
+}
+
+export function getCounters(signal) {
+    return request("/counters", { signal });
+}
+
+export function createCounter(counter) {
+    return request("/counters", {
+        method: "POST",
+        body: JSON.stringify(counter)
+    });
+}
+
+export function updateCounter(id, changes) {
+    return request(
+        `/counters/${encodeURIComponent(id)}`,
+        {
+            method: "PATCH",
+            body: JSON.stringify(changes)
+        }
+    );
+}
+
+export function getQueueOverview(signal) {
+    return request("/queue", { signal });
+}

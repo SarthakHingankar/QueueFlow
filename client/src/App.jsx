@@ -11,8 +11,9 @@ import Home from "./pages/Home.jsx";
 import Services from "./pages/Services.jsx";
 import Token from "./pages/Token.jsx";
 import MyTokens from "./pages/MyTokens.jsx";
-import CounterEntry from "./pages/CounterEntry";
-import CounterWorkspace from "./pages/CounterWorkspace";
+import CounterEntry from "./pages/CounterEntry.jsx";
+import CounterWorkspace from "./pages/CounterWorkspace.jsx";
+import Admin from "./pages/Admin.jsx";
 
 function NotFound() {
   return (
@@ -40,7 +41,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route
+            index
+            element={<Home />}
+          />
 
           <Route
             path="services"
@@ -57,14 +61,25 @@ export default function App() {
             element={<MyTokens />}
           />
 
-          <Route path="counter" element={<CounterEntry />} />
+          <Route
+            path="counter"
+            element={<CounterEntry />}
+          />
 
           <Route
             path="counter/:counterId"
             element={<CounterWorkspace />}
           />
 
-          <Route path="*" element={<NotFound />} />
+          <Route
+            path="admin"
+            element={<Admin />}
+          />
+
+          <Route
+            path="*"
+            element={<NotFound />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

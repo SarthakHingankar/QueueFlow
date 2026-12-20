@@ -23,20 +23,40 @@ export default function Layout() {
                     </Link>
 
                     <div className="flex flex-wrap items-center gap-4 text-sm sm:gap-6">
-                        <NavLink to="/" end className={navClass}>
+                        <NavLink
+                            to="/"
+                            end
+                            className={navClass}
+                        >
                             Home
                         </NavLink>
 
-                        <NavLink to="/services" className={navClass}>
+                        <NavLink
+                            to="/services"
+                            className={navClass}
+                        >
                             Services
                         </NavLink>
 
-                        <NavLink to="/my-tokens" className={navClass}>
+                        <NavLink
+                            to="/my-tokens"
+                            className={navClass}
+                        >
                             My tokens
                         </NavLink>
 
-                        <NavLink to="/counter" className={navClass}>
+                        <NavLink
+                            to="/counter"
+                            className={navClass}
+                        >
                             Counter
+                        </NavLink>
+
+                        <NavLink
+                            to="/admin"
+                            className={navClass}
+                        >
+                            Admin
                         </NavLink>
                     </div>
                 </nav>
