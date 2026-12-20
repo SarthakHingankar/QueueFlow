@@ -13,10 +13,10 @@ import {
     createHash
 } from "node:crypto";
 
-import Service from "./models/Service.js";
-import Counter from "./models/Counter.js";
-import Token from "./models/Token.js";
-import OfficeSettings from "./models/OfficeSettings.js";
+import Service from "../models/Service.js";
+import Counter from "../models/Counter.js";
+import Token from "../models/Token.js";
+import OfficeSettings from "../models/OfficeSettings.js";
 
 const TEST_DB_URI =
     "mongodb://127.0.0.1:27017/queueflow_test";

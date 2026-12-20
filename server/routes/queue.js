@@ -7,13 +7,13 @@ import OfficeSettings from "../models/OfficeSettings.js";
 import {
     getAvailabilityContext,
     getServiceAvailability
-} from "../availability.js";
+} from "../services/availability.js";
 
 import {
     getQueueSnapshot,
     estimateNewToken,
     estimateNewTokenFromSnapshot
-} from "../queueData.js";
+} from "../services/queueData.js";
 
 const router = express.Router();
 

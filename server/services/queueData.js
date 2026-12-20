@@ -1,6 +1,6 @@
-import Token from "./models/Token.js";
-import Counter from "./models/Counter.js";
-import Service from "./models/Service.js";
+import Token from "../models/Token.js";
+import Counter from "../models/Counter.js";
+import Service from "../models/Service.js";
 import { estimateQueue } from "./queue.js";
 
 export async function getQueueSnapshot() {

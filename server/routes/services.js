@@ -7,7 +7,7 @@ import Service from "../models/Service.js";
 import {
     getAvailabilityContext,
     getServiceAvailability
-} from "../availability.js";
+} from "../services/availability.js";
 
 const router = express.Router();
 

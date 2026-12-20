@@ -17,9 +17,9 @@ import Counter from "../models/Counter.js";
 import {
     getAvailabilityContext,
     getServiceAvailability
-} from "../availability.js";
+} from "../services/availability.js";
 
-import { getTokenEstimate } from "../queueData.js";
+import { getTokenEstimate } from "../services/queueData.js";
 
 const router = express.Router();
 

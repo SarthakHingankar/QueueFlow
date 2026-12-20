@@ -6,7 +6,7 @@ import {
     getRemainingWorkload,
     EXPECTED_ARRIVAL_SECONDS,
     MIN_REMAINING_SERVICE_SECONDS
-} from "./queue.js";
+} from "../services/queue.js";
 
 const NOW = Date.parse("2026-01-01T10:00:00Z");
 

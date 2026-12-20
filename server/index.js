@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { connectDB } from "./db.js";
 
@@ -19,24 +21,40 @@ import officeRoutes from "./routes/office.js";
 dotenv.config();
 
 const app = express();
+
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(
-    cors({
-        origin: "http://localhost:5173"
-    })
+const HOST = process.env.HOST || "127.0.0.1";
+
+const isProduction =
+    process.env.NODE_ENV === "production";
+
+const __dirname = path.dirname(
+    fileURLToPath(import.meta.url)
 );
+
+app.disable("x-powered-by");
+
+if (!isProduction) {
+    app.use(
+        cors({
+            origin: "http://localhost:5173"
+        })
+    );
+}
 
 app.use(express.json());
 
 // Health check
 app.get("/api/health", (req, res) => {
-    const connected = mongoose.connection.readyState === 1;
+    const connected =
+        mongoose.connection.readyState === 1;
 
     res.status(connected ? 200 : 503).json({
         status: connected ? "ok" : "unavailable",
-        database: connected ? "connected" : "disconnected"
+        database: connected
+            ? "connected"
+            : "disconnected"
     });
 });
 
@@ -47,14 +65,44 @@ app.use("/api/counters", counterRoutes);
 app.use("/api/queue", queueRoutes);
 app.use("/api/office", officeRoutes);
 
-// Handle unknown routes
+// Unknown API routes must return JSON,
+// not the React application's HTML.
+app.use("/api", (req, res) => {
+    res.status(404).json({
+        message: "Route not found"
+    });
+});
+
+// Serve the compiled React application.
+if (isProduction) {
+    const clientDist = path.resolve(
+        __dirname,
+        "../client/dist"
+    );
+
+    app.use(express.static(clientDist));
+
+    // Express 5 wildcard syntax.
+    // Supports direct navigation to React routes.
+    app.get("/{*path}", (req, res, next) => {
+        if (!req.accepts("html")) {
+            return next();
+        }
+
+        res.sendFile(
+            path.join(clientDist, "index.html")
+        );
+    });
+}
+
+// Unknown non-API routes.
 app.use((req, res) => {
     res.status(404).json({
         message: "Route not found"
     });
 });
 
-// Centralized error handler
+// Centralized error handling.
 app.use((error, req, res, next) => {
     if (res.headersSent) {
         return next(error);
@@ -74,14 +122,15 @@ app.use((error, req, res, next) => {
 
     if (error.code === 11000) {
         return res.status(409).json({
-            message: "Resource conflicts with existing data"
+            message:
+                "Resource conflicts with existing data"
         });
     }
 
     const status =
         Number.isInteger(error.status) &&
-            error.status >= 400 &&
-            error.status <= 599
+        error.status >= 400 &&
+        error.status <= 599
             ? error.status
             : 500;
 
@@ -97,7 +146,6 @@ app.use((error, req, res, next) => {
     });
 });
 
-// Start server
 async function startServer() {
     try {
         await connectDB();
@@ -109,15 +157,21 @@ async function startServer() {
             OfficeSettings.init()
         ]);
 
-        console.log("Database models and indexes initialized");
+        console.log(
+            "Database models and indexes initialized"
+        );
 
-        app.listen(PORT, "127.0.0.1", () => {
+        app.listen(PORT, HOST, () => {
             console.log(
-                `Server running at http://localhost:${PORT}`
+                `Server running at http://${HOST}:${PORT}`
             );
         });
     } catch (error) {
-        console.error("Server startup failed:", error);
+        console.error(
+            "Server startup failed:",
+            error
+        );
+
         process.exit(1);
     }
 }

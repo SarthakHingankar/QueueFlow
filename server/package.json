@@ -8,10 +8,10 @@
     "dev": "node --watch index.js",
     "start": "node index.js",
     "seed": "node seed.js",
-    "test:queue": "node --test queue.test.js",
-    "test:integration": "node --test queue.integration.test.js",
-    "test:concurrency": "node --test concurrency.test.js",
-    "test:admin": "node --test admin.integration.test.js"
+    "test:queue": "node --test tests/queue.test.js",
+    "test:integration": "node --test tests/queue.integration.test.js",
+    "test:concurrency": "node --test tests/concurrency.test.js",
+    "test:admin": "node --test tests/admin.integration.test.js"
   },
   "keywords": [],
   "author": "",

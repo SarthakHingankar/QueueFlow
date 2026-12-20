@@ -1,5 +1,5 @@
-import Counter from "./models/Counter.js";
-import OfficeSettings from "./models/OfficeSettings.js";
+import Counter from "../models/Counter.js";
+import OfficeSettings from "../models/OfficeSettings.js";
 
 export async function getAvailabilityContext() {
     const [office, counters] = await Promise.all([
