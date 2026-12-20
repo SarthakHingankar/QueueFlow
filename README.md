@@ -40,24 +40,6 @@ QueueFlow addresses these problems through a shared logical queue, dynamic count
 - Configure counter capabilities and availability.
 - Monitor current queue and counter statistics.
 
-## Screenshots
-
-### Service Discovery
-
-![Service discovery interface](docs/screenshots/services.png)
-
-### Token Tracking
-
-![Citizen token tracking interface](docs/screenshots/token.png)
-
-### Counter Workspace
-
-![Counter operator workspace](docs/screenshots/counter.png)
-
-### Administration
-
-![Administration dashboard](docs/screenshots/admin.png)
-
 ## Technology Stack
 
 | Layer | Technology |
@@ -133,23 +115,7 @@ The seeded configuration includes six services and five counters with overlappin
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    Citizen[Citizen]
-    Operator[Counter Operator]
-    Admin[Administrator]
-
-    Citizen --> Frontend
-    Operator --> Frontend
-    Admin --> Frontend
-
-    Frontend[React Frontend]
-    Frontend -->|REST API| Backend
-
-    Backend[Express Backend]
-    Backend --> Estimation[Estimation Engine]
-    Backend --> Database[(MongoDB)]
-```
+![QueueFlow System Architecture](docs/diagrams/QueueFlow System Architecture.png)
 
 QueueFlow follows a modular monolithic architecture with separate responsibilities for presentation, request handling, business logic, estimation and persistence.
 
@@ -339,5 +305,3 @@ The application is not intended for public production deployment without additio
 ## Author
 
 **Sarthak Hingankar**
-
-Developed as part of the Frigga Cloud Software Developer Intern assessment.

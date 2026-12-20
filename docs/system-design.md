@@ -12,30 +12,7 @@ The system is designed for a small-scale operational environment, prioritizing c
 
 QueueFlow follows a modular monolithic architecture using the MERN stack.
 
-```mermaid
-flowchart TD
-    Citizen[Citizen Interface]
-    Operator[Counter Interface]
-    Admin[Administration Interface]
-
-    Citizen --> API
-    Operator --> API
-    Admin --> API
-
-    API[Express REST API]
-    API --> Validation[Request Validation]
-    Validation --> Routes[Route Handlers]
-
-    Routes --> Availability[Availability Service]
-    Routes --> QueueData[Queue Data Service]
-    Routes --> Models[Mongoose Models]
-
-    QueueData --> Engine[Estimation Engine]
-    QueueData --> Models
-    Availability --> Models
-
-    Models --> DB[(MongoDB)]
-```
+![QueueFlow System Architecture](diagrams/QueueFlow Internal Architecture Diagram.png)
 
 ### 2.1 Component Responsibilities
 
@@ -63,12 +40,7 @@ This approach reduces operational complexity while preserving separation between
 
 ### 3.1 Entity Relationships
 
-```mermaid
-erDiagram
-    SERVICE ||--o{ TOKEN : requested_for
-    COUNTER o|--o{ TOKEN : assigned_to
-    COUNTER }o--o{ SERVICE : supports
-```
+![QueueFlow Data Model](diagrams/QueueFlow Data Model ER Diagram.png)
 
 A service may be supported by multiple counters, and a counter may support multiple services.
 
