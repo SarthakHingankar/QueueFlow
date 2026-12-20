@@ -115,7 +115,7 @@ The seeded configuration includes six services and five counters with overlappin
 
 ## System Architecture
 
-![QueueFlow System Architecture](docs/diagrams/QueueFlow System Architecture.png)
+![QueueFlow System Architecture](docs/diagrams/system-architecture.png)
 
 QueueFlow follows a modular monolithic architecture with separate responsibilities for presentation, request handling, business logic, estimation and persistence.
 

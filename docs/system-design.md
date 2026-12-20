@@ -12,7 +12,7 @@ The system is designed for a small-scale operational environment, prioritizing c
 
 QueueFlow follows a modular monolithic architecture using the MERN stack.
 
-![QueueFlow System Architecture](diagrams/QueueFlow Internal Architecture Diagram.png)
+![QueueFlow Internal Architecture](diagrams/internal-architecture.png)
 
 ### 2.1 Component Responsibilities
 
@@ -40,7 +40,7 @@ This approach reduces operational complexity while preserving separation between
 
 ### 3.1 Entity Relationships
 
-![QueueFlow Data Model](diagrams/QueueFlow Data Model ER Diagram.png)
+![QueueFlow Data Model](diagrams/data-model-er.png)
 
 A service may be supported by multiple counters, and a counter may support multiple services.
 
