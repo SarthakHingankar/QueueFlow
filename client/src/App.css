@@ -1,184 +1,54 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
+@layer components {
+    .skip { @apply absolute -top-24 left-4 bg-white p-3 focus:top-2; }
+    .navigation { @apply flex flex-wrap items-center justify-between gap-x-8 text-sm font-medium; }
+    .brand { @apply flex h-16 items-center gap-2 text-xl font-bold tracking-tight; }
+    .citizen-links, .staff-links { @apply flex gap-6 sm:gap-8; }
+    .citizen-links { @apply order-last w-full justify-between sm:order-none sm:mr-auto sm:w-auto; }
+    .navigation div a {
+        @apply flex min-h-12 items-center border-b-2 border-transparent text-slate-600 hover:text-brand sm:min-h-18;
     }
-  }
+    .navigation div [aria-current] { @apply border-brand text-brand; }
 
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
+    .intro { @apply grid items-center gap-6 pb-8 pt-3 md:grid-cols-2 md:py-12 lg:gap-12 lg:pb-18; }
+    .intro h1 {
+        margin: 1rem 0 1.25rem;
+        font-size: clamp(2.15rem, 4.2vw, 3.5rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.045em;
     }
-    .button-icon {
-      height: 18px;
-      width: 18px;
+    .intro img { @apply mx-auto w-full max-w-72 md:max-w-none; }
+    .intro .btn { @apply min-h-12 sm:px-5 sm:text-base; }
+    .steps { @apply mt-6 grid gap-6 pb-6 md:grid-cols-3 lg:gap-12; }
+    .steps li { @apply flex gap-4; }
+    .steps li > span { @apply grid size-9 shrink-0 place-items-center rounded-lg bg-tint font-semibold text-brand; }
+
+    .facts { @apply mt-4 space-y-2 text-sm text-slate-600; }
+    .facts > div, .history > div { @apply flex flex-wrap items-baseline justify-between gap-x-3; }
+    .facts dd { @apply font-semibold text-slate-900; }
+    .progress { @apply mt-6 flex justify-between text-xs font-medium text-slate-500; }
+    .progress li { @apply relative flex-1 text-center; }
+    .progress li::before {
+        content: "";
+        @apply relative z-10 mx-auto mb-2 block size-3 rounded-full bg-slate-200 ring-4 ring-white;
     }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
+    .progress li:not(:first-child)::after {
+        content: "";
+        @apply absolute top-[5px] -left-1/2 h-0.5 w-full bg-slate-200;
     }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+    .progress .reached { @apply font-semibold text-brand; }
+    .progress .reached::before, .progress .reached::after { @apply bg-brand; }
+    .progress [aria-current]::before { @apply ring-tint; }
+    .assignment { @apply mt-6 rounded-lg bg-tint p-5 text-center text-brand-dark; }
+    [data-status="CALLED"] .assignment { @apply bg-amber-100 text-amber-950; }
+    .timer-row { @apply flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 py-4 text-sm text-slate-600; }
+    .timer-row > p:last-child:not(:first-child) { width: 100%; }
+    .history { @apply space-y-2 py-5 text-sm; }
+    .admin-row { @apply grid grid-cols-[1fr_auto] items-center gap-3 sm:grid-cols-[1fr_8rem_7rem]; }
+    .admin-row > div { @apply col-span-full sm:col-span-1; }
+    .editor { @apply mt-4 space-y-4 border-y border-slate-200 bg-slate-50 p-4; }
+    .office { @apply mt-4 grid items-center gap-x-6 gap-y-2 lg:grid-cols-[1fr_1fr_auto]; }
+    .office > label:first-child { @apply lg:row-span-2; }
+    .office p { @apply lg:col-start-2; }
+    .office button { @apply justify-self-start lg:col-start-3 lg:row-span-2 lg:row-start-1; }
 }

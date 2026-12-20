@@ -62,8 +62,9 @@ export default function CounterEntry() {
     }
 
     return (
-        <section className="mx-auto max-w-md py-12">
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <section className="mx-auto max-w-md sm:py-12">
+            <div className="panel sm:p-8">
+                <p className="eyebrow mb-3">Staff access</p>
                 <h1 className="text-2xl font-bold text-slate-900">
                     Counter workspace
                 </h1>
@@ -95,7 +96,7 @@ export default function CounterEntry() {
                             maxLength={50}
                             required
                             disabled={loading}
-                            className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3 uppercase outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3 uppercase"
                         />
                     </div>
 
@@ -111,15 +112,11 @@ export default function CounterEntry() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                        className="w-full btn primary"
                     >
                         {loading ? "Checking counter..." : "Enter counter"}
                     </button>
                 </form>
-
-                <p className="mt-6 text-center text-xs text-slate-500">
-                    QueueFlow · Citizen Service Centre
-                </p>
             </div>
         </section>
     );

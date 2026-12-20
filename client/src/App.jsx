@@ -17,7 +17,7 @@ import Admin from "./pages/Admin.jsx";
 
 function NotFound() {
   return (
-    <section className="py-20 text-center">
+    <section className="panel mx-auto max-w-lg text-center">
       <h1 className="text-4xl font-bold text-slate-900">
         404
       </h1>
@@ -28,7 +28,7 @@ function NotFound() {
 
       <Link
         to="/"
-        className="mt-6 inline-block font-medium text-blue-700 hover:underline"
+        className="btn secondary mt-6"
       >
         Return home
       </Link>

@@ -21,12 +21,6 @@ import ElapsedTimer from "../components/ElapsedTimer";
 
 const POLL_INTERVAL = 5000;
 
-const STATUS_STYLES = {
-    AVAILABLE: "bg-green-100 text-green-700",
-    CALLING: "bg-amber-100 text-amber-700",
-    BUSY: "bg-blue-100 text-blue-700",
-    OFFLINE: "bg-slate-100 text-slate-600"
-};
 
 function CounterDetails({ counterName }) {
     const navigate = useNavigate();
@@ -162,7 +156,7 @@ function CounterDetails({ counterName }) {
 
     if (loading) {
         return (
-            <p className="py-12 text-center text-slate-500">
+            <p role="status" className="loading">
                 Loading counter workspace...
             </p>
         );
@@ -170,7 +164,7 @@ function CounterDetails({ counterName }) {
 
     if (!counter) {
         return (
-            <section className="mx-auto max-w-lg py-12">
+            <section className="panel mx-auto max-w-lg">
                 <p role="alert" className="text-red-700">
                     {loadError || "Counter unavailable."}
                 </p>
@@ -178,14 +172,14 @@ function CounterDetails({ counterName }) {
                 <div className="mt-4 flex gap-4">
                     <button
                         onClick={refreshCounter}
-                        className="rounded-lg bg-blue-600 px-4 py-2 text-white"
+                        className="btn primary"
                     >
                         Retry
                     </button>
 
                     <button
                         onClick={exitCounter}
-                        className="rounded-lg border px-4 py-2"
+                        className="btn secondary"
                     >
                         Back
                     </button>
@@ -200,12 +194,12 @@ function CounterDetails({ counterName }) {
         Boolean(pendingAction) || Boolean(loadError);
 
     return (
-        <section className="mx-auto max-w-2xl py-10">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="mx-auto max-w-2xl">
+            <div className="panel sm:p-8">
 
                 <header className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <p className="text-sm text-slate-500">
+                        <p className="eyebrow">
                             Counter workspace
                         </p>
 
@@ -215,7 +209,7 @@ function CounterDetails({ counterName }) {
                     </div>
 
                     <span
-                        className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLES[status]}`}
+                        className="badge" data-status={status} aria-live="polite"
                     >
                         {status}
                     </span>
@@ -234,24 +228,7 @@ function CounterDetails({ counterName }) {
                     </div>
                 )}
 
-                <div className="mt-5">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                        Supported services
-                    </p>
-
-                    <div className="mt-2 flex flex-wrap gap-2">
-                        {counter.supportedServices.map((service) => (
-                            <span
-                                key={service._id}
-                                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700"
-                            >
-                                {service.name}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="mt-8 rounded-xl bg-slate-50 p-8 text-center">
+                <div className="mt-5 border-y border-slate-200 py-8 text-center">
 
                     {status === "OFFLINE" ? (
                         <>
@@ -271,7 +248,7 @@ function CounterDetails({ counterName }) {
                                     : "Currently serving"}
                             </p>
 
-                            <h2 className="mt-3 text-4xl font-bold tracking-tight text-slate-900">
+                            <h2 className="mt-2 text-5xl font-bold tracking-tight text-slate-900">
                                 {activeToken.tokenNumber}
                             </h2>
                             <p className="mt-2 text-lg font-medium text-slate-700">
@@ -321,7 +298,7 @@ function CounterDetails({ counterName }) {
                         <button
                             disabled={disabled}
                             onClick={() => performAction("call-next")}
-                            className="w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                            className="w-full btn primary"
                         >
                             {pendingAction === "call-next"
                                 ? "Calling..."
@@ -330,11 +307,11 @@ function CounterDetails({ counterName }) {
                     )}
 
                     {status === "CALLING" && (
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-[2fr_1fr] gap-2">
                             <button
                                 disabled={disabled}
                                 onClick={() => performAction("start")}
-                                className="rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                                className="btn primary"
                             >
                                 {pendingAction === "start"
                                     ? "Starting..."
@@ -344,7 +321,7 @@ function CounterDetails({ counterName }) {
                             <button
                                 disabled={disabled}
                                 onClick={() => performAction("no-show")}
-                                className="rounded-lg border border-red-300 px-4 py-3 font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                                className="btn quiet-danger border-red-200"
                             >
                                 {pendingAction === "no-show"
                                     ? "Updating..."
@@ -357,7 +334,7 @@ function CounterDetails({ counterName }) {
                         <button
                             disabled={disabled}
                             onClick={() => performAction("complete")}
-                            className="w-full rounded-lg bg-green-600 px-4 py-3 font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                            className="w-full btn primary"
                         >
                             {pendingAction === "complete"
                                 ? "Completing..."
@@ -370,7 +347,7 @@ function CounterDetails({ counterName }) {
                 {message && (
                     <p
                         role="status"
-                        className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-700"
+                        className="mt-4 rounded-lg bg-tint p-3 text-sm text-brand"
                     >
                         {message}
                     </p>
@@ -385,7 +362,24 @@ function CounterDetails({ counterName }) {
                     </p>
                 )}
 
-                <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
+                <div className="mt-5">
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        Supported services
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {counter.supportedServices.map((service) => (
+                            <span
+                                key={service._id}
+                                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700"
+                            >
+                                {service.name}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+
+                <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
                     <p className="text-xs text-slate-500">
                         Automatically refreshed every 5 seconds
                     </p>
@@ -394,7 +388,7 @@ function CounterDetails({ counterName }) {
                         <button
                             onClick={refreshCounter}
                             disabled={Boolean(pendingAction)}
-                            className="text-sm font-medium text-blue-600 disabled:opacity-50"
+                            className="text-sm font-medium text-brand disabled:opacity-50"
                         >
                             Refresh
                         </button>

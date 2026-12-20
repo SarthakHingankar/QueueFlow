@@ -25,36 +25,16 @@ import {
 const INPUT_CLASS =
     "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100";
 
-const BUTTON_CLASS =
-    "rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
-
-const SECONDARY_BUTTON_CLASS =
-    "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
-
-const PANEL_CLASS =
-    "rounded-xl border border-slate-200 bg-white p-5 sm:p-6";
+const BUTTON_CLASS = "btn primary";
+const SECONDARY_BUTTON_CLASS = "btn secondary";
+const PANEL_CLASS = "panel";
 
 const LABEL_CLASS =
     "mb-1 block text-sm font-medium text-slate-700";
 
 function StatusBadge({ status }) {
-    const styles = {
-        AVAILABLE: "bg-green-100 text-green-700",
-        ACTIVE: "bg-green-100 text-green-700",
-        CALLING: "bg-blue-100 text-blue-700",
-        BUSY: "bg-amber-100 text-amber-700",
-        OFFLINE: "bg-slate-100 text-slate-600",
-        INACTIVE: "bg-slate-100 text-slate-600"
-    };
-
     return (
-        <span
-            className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${styles[status] ||
-                "bg-slate-100 text-slate-600"
-                }`}
-        >
-            {status}
-        </span>
+        <span className="badge" data-status={status}>{status}</span>
     );
 }
 
@@ -96,7 +76,7 @@ function OfficeForm({ office, onSave, disabled }) {
     return (
         <section className={PANEL_CLASS}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-xl font-semibold text-slate-900">
+                <h2 className="text-lg font-semibold text-slate-900">
                     Office configuration
                 </h2>
 
@@ -111,7 +91,7 @@ function OfficeForm({ office, onSave, disabled }) {
 
             <form
                 onSubmit={handleSubmit}
-                className="mt-5 space-y-4"
+                className="office"
             >
                 <label className="block">
                     <span className={LABEL_CLASS}>
@@ -140,7 +120,7 @@ function OfficeForm({ office, onSave, disabled }) {
                                 event.target.checked
                             )
                         }
-                        className="h-4 w-4 accent-blue-600"
+                        className="h-4 w-4 accent-brand"
                     />
 
                     Accept new tokens
@@ -221,7 +201,7 @@ function ServiceForm({
     return (
         <form
             onSubmit={handleSubmit}
-            className="mt-5 space-y-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4"
+            className="editor"
         >
             <h3 className="font-semibold text-slate-900">
                 {editing
@@ -317,7 +297,7 @@ function ServiceForm({
                     onChange={(event) =>
                         setIsActive(event.target.checked)
                     }
-                    className="h-4 w-4 accent-blue-600"
+                    className="h-4 w-4 accent-brand"
                 />
 
                 Active service
@@ -409,7 +389,7 @@ function CounterForm({
     return (
         <form
             onSubmit={handleSubmit}
-            className="mt-5 space-y-4 rounded-xl border border-blue-200 bg-blue-50/50 p-4"
+            className="editor"
         >
             <h3 className="font-semibold text-slate-900">
                 {editing
@@ -458,7 +438,7 @@ function CounterForm({
                                 onChange={() =>
                                     toggleService(service._id)
                                 }
-                                className="mt-0.5 h-4 w-4 accent-blue-600"
+                                className="mt-0.5 h-4 w-4 accent-brand"
                             />
 
                             <span>
@@ -494,7 +474,7 @@ function CounterForm({
                     onChange={(event) =>
                         setIsActive(event.target.checked)
                     }
-                    className="h-4 w-4 accent-blue-600"
+                    className="h-4 w-4 accent-brand"
                 />
 
                 Active counter
@@ -529,12 +509,12 @@ function CounterForm({
 
 function StatCard({ label, value }) {
     return (
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="bg-white p-4 sm:px-6">
             <p className="text-sm text-slate-500">
                 {label}
             </p>
 
-            <p className="mt-2 text-3xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-semibold text-slate-900">
                 {value}
             </p>
         </div>
@@ -704,7 +684,7 @@ export default function Admin() {
 
     if (loading) {
         return (
-            <p role="status" className="text-slate-600">
+            <p role="status" className="loading">
                 Loading administration dashboard...
             </p>
         );
@@ -819,7 +799,7 @@ export default function Admin() {
             {saving && (
                 <p
                     role="status"
-                    className="text-sm text-blue-700"
+                    className="text-sm text-brand"
                 >
                     Saving changes...
                 </p>
@@ -827,7 +807,7 @@ export default function Admin() {
 
             {/* Operational overview */}
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 md:grid-cols-4">
                 <StatCard
                     label="Waiting tokens"
                     value={queue.totalWaiting ?? "—"}
@@ -867,7 +847,7 @@ export default function Admin() {
             <section className={PANEL_CLASS}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-semibold text-slate-900">
+                        <h2 className="text-lg font-semibold text-slate-900">
                             Services
                         </h2>
 
@@ -904,7 +884,7 @@ export default function Admin() {
                     />
                 )}
 
-                <div className="mt-4 divide-y divide-slate-200">
+                <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
                     {services.length === 0 && (
                         <p className="py-4 text-sm text-slate-500">
                             No services configured.
@@ -914,9 +894,9 @@ export default function Admin() {
                     {services.map((service) => (
                         <div
                             key={service._id}
-                            className="py-4"
+                            className="py-4 last:pb-0"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div className="admin-row">
                                 <div className="min-w-0 flex-1">
                                     <h3 className="font-medium text-slate-900">
                                         {service.name}
@@ -950,6 +930,7 @@ export default function Admin() {
 
                                 <button
                                     type="button"
+                                    aria-label={`Edit ${service.name}`}
                                     disabled={disabled}
                                     onClick={() =>
                                         setServiceEditor(
@@ -983,7 +964,7 @@ export default function Admin() {
             <section className={PANEL_CLASS}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-semibold text-slate-900">
+                        <h2 className="text-lg font-semibold text-slate-900">
                             Counters
                         </h2>
 
@@ -1017,7 +998,7 @@ export default function Admin() {
                     />
                 )}
 
-                <div className="mt-4 divide-y divide-slate-200">
+                <div className="mt-4 divide-y divide-slate-200 border-t border-slate-200">
                     {counters.length === 0 && (
                         <p className="py-4 text-sm text-slate-500">
                             No counters configured.
@@ -1032,9 +1013,9 @@ export default function Admin() {
                         return (
                             <div
                                 key={counter._id}
-                                className="py-4"
+                                className="py-4 last:pb-0"
                             >
-                                <div className="flex flex-wrap items-center justify-between gap-4">
+                                <div className="admin-row">
                                     <div className="min-w-0 flex-1">
                                         <h3 className="font-medium text-slate-900">
                                             {counter.name}
@@ -1075,6 +1056,7 @@ export default function Admin() {
 
                                     <button
                                         type="button"
+                                        aria-label={occupied ? undefined : `Edit ${counter.name}`}
                                         disabled={
                                             disabled ||
                                             occupied

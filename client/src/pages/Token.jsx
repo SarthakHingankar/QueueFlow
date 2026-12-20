@@ -52,9 +52,30 @@ const STATUS_LABELS = {
     NO_SHOW: "No-show"
 };
 
+const STAGES = ["WAITING", "CALLED", "SERVING", "COMPLETED"];
+
+function TokenProgress({ status }) {
+    const current = STAGES.indexOf(status);
+    if (current < 0) return null;
+
+    return (
+        <ol className="progress" aria-label="Token progress">
+            {STAGES.map((stage, index) => (
+                <li
+                    key={stage}
+                    className={index <= current ? "reached" : ""}
+                    aria-current={index === current ? "step" : undefined}
+                >
+                    {STATUS_LABELS[stage]}
+                </li>
+            ))}
+        </ol>
+    );
+}
+
 const STATUS_MESSAGES = {
-    WAITING: "Your token is in the queue.",
-    CALLED: "Please proceed to your assigned counter.",
+    WAITING: "Keep this page open to see when you’re called.",
+    CALLED: "It’s your turn. Go to your assigned counter now.",
     SERVING: "Your service is currently in progress.",
     COMPLETED: "Your service has been completed.",
     CANCELLED: "You have cancelled this token.",
@@ -326,7 +347,7 @@ function TokenDetails({ id, trackingKey }) {
         return (
             <p
                 role="status"
-                className="text-slate-600"
+                className="loading"
             >
                 Loading token...
             </p>
@@ -353,7 +374,7 @@ function TokenDetails({ id, trackingKey }) {
                     type="button"
                     onClick={refreshToken}
                     disabled={refreshing}
-                    className="mt-5 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="mt-5 btn secondary"
                 >
                     {refreshing
                         ? "Retrying..."
@@ -362,7 +383,7 @@ function TokenDetails({ id, trackingKey }) {
 
                 <Link
                     to="/my-tokens"
-                    className="ml-4 text-sm font-medium text-blue-700"
+                    className="ml-4 text-sm font-medium text-brand"
                 >
                     My tokens
                 </Link>
@@ -410,44 +431,34 @@ function TokenDetails({ id, trackingKey }) {
                 </div>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-                <p className="text-center text-sm font-medium uppercase tracking-widest text-slate-500">
-                    Your token number
-                </p>
-
-                <h1 className="mt-3 text-center text-5xl font-bold tracking-tight text-slate-900">
-                    {token.tokenNumber}
-                </h1>
-
-                <div className="mt-5 text-center">
-                    <span
-                        className={`rounded-full px-4 py-2 text-sm font-medium ${token.status === "CANCELLED" ||
-                                token.status === "NO_SHOW"
-                                ? "bg-red-50 text-red-700"
-                                : token.status === "COMPLETED"
-                                    ? "bg-green-50 text-green-700"
-                                    : "bg-blue-50 text-blue-700"
-                            }`}
-                    >
-                        {STATUS_LABELS[token.status] ||
-                            token.status}
+            <div className="panel sm:p-8" data-status={token.status}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="eyebrow">Your token</p>
+                    <span className="badge text-sm" data-status={token.status} role="status">
+                        {STATUS_LABELS[token.status] || token.status}
                     </span>
                 </div>
-
-                <p className="mt-5 text-center text-sm text-slate-600">
+                <h1 className="mt-3 text-5xl font-bold tracking-tight">
+                    {token.tokenNumber}
+                </h1>
+                <p className="mt-2 text-lg font-semibold">
+                    {service?.name || "Unknown service"}
+                </p>
+                <p className="mt-1 text-slate-600" aria-live="polite">
                     {STATUS_MESSAGES[token.status]}
                 </p>
+                <TokenProgress status={token.status} />
 
                 {/* WAITING: personal estimation */}
 
                 {token.status === "WAITING" && (
-                    <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5">
+                    <div className="mt-6 border-y border-slate-200 py-5">
                         <div className="text-center">
-                            <p className="text-sm font-medium text-blue-700">
+                            <p className="text-sm font-medium text-brand">
                                 Estimated waiting time
                             </p>
 
-                            <p className="mt-2 text-4xl font-bold text-blue-900">
+                            <p className="mt-1 text-3xl font-semibold text-brand-dark">
                                 {formatEstimatedWait(
                                     estimate?.estimatedWaitSeconds
                                 )}
@@ -460,27 +471,27 @@ function TokenDetails({ id, trackingKey }) {
                             )}
                         </div>
 
-                        <div className="mt-5 grid grid-cols-2 gap-4 border-t border-blue-200 pt-4">
+                        <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-200 pt-4">
                             <div>
-                                <p className="text-xs text-blue-700">
+                                <p className="text-xs text-slate-600">
                                     People ahead
                                 </p>
 
-                                <p className="mt-1 text-2xl font-semibold text-blue-900">
+                                <p className="mt-1 text-2xl font-semibold text-brand-dark">
                                     {estimate?.peopleAhead ?? "—"}
                                 </p>
 
-                                <p className="mt-1 text-xs text-blue-700">
+                                <p className="mt-1 text-xs text-slate-600">
                                     Same service only
                                 </p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-blue-700">
+                                <p className="text-xs text-slate-600">
                                     Typical service duration
                                 </p>
 
-                                <p className="mt-1 text-2xl font-semibold text-blue-900">
+                                <p className="mt-1 text-2xl font-semibold text-brand-dark">
                                     {formatServiceDuration(
                                         service?.defaultDuration
                                     )}
@@ -489,7 +500,7 @@ function TokenDetails({ id, trackingKey }) {
                         </div>
 
                         {estimate?.estimatedAt && (
-                            <p className="mt-4 text-xs text-blue-700">
+                            <p className="mt-4 text-xs text-slate-600">
                                 Estimated at:{" "}
                                 {formatUpdatedAt(
                                     estimate.estimatedAt
@@ -497,7 +508,7 @@ function TokenDetails({ id, trackingKey }) {
                             </p>
                         )}
 
-                        <p className="mt-3 text-xs leading-relaxed text-blue-700">
+                        <p className="mt-3 text-xs leading-relaxed text-slate-600">
                             This estimate may increase or
                             decrease as queue conditions
                             change. It is not a guaranteed
@@ -511,14 +522,10 @@ function TokenDetails({ id, trackingKey }) {
                 {["CALLED", "SERVING"].includes(
                     token.status
                 ) && counter && (
-                        <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5 text-center">
-                            <p className="text-sm font-medium text-blue-700">
-                                {token.status === "CALLED"
-                                    ? "Please proceed to"
-                                    : "You are being served at"}
-                            </p>
+                        <div className="assignment">
+                            <p className="text-sm font-medium">Assigned counter</p>
 
-                            <p className="mt-2 text-3xl font-bold text-blue-900">
+                            <p className="mt-1 text-3xl font-bold">
                                 {counter.name}
                             </p>
                         </div>
@@ -528,12 +535,12 @@ function TokenDetails({ id, trackingKey }) {
 
                 {token.status === "WAITING" &&
                     token.createdAt && (
-                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <div className="timer-row">
                             <p className="text-sm font-medium text-slate-600">
                                 Elapsed waiting time
                             </p>
 
-                            <div className="mt-2">
+                            <div>
                                 <ElapsedTimer
                                     key={`${token._id}-waiting`}
                                     since={token.createdAt}
@@ -544,12 +551,12 @@ function TokenDetails({ id, trackingKey }) {
 
                 {token.status === "CALLED" &&
                     token.calledAt && (
-                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <div className="timer-row">
                             <p className="text-sm font-medium text-slate-600">
                                 Time since called
                             </p>
 
-                            <div className="mt-2">
+                            <div>
                                 <ElapsedTimer
                                     key={`${token._id}-called`}
                                     since={token.calledAt}
@@ -560,12 +567,12 @@ function TokenDetails({ id, trackingKey }) {
 
                 {token.status === "SERVING" &&
                     token.startedAt && (
-                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <div className="timer-row">
                             <p className="text-sm font-medium text-slate-600">
                                 Elapsed service time
                             </p>
 
-                            <div className="mt-2">
+                            <div>
                                 <ElapsedTimer
                                     key={`${token._id}-serving`}
                                     since={token.startedAt}
@@ -586,24 +593,14 @@ function TokenDetails({ id, trackingKey }) {
 
                 {/* Token details */}
 
-                <div className="mt-8 space-y-4 border-t border-slate-200 pt-6">
-                    <div>
-                        <p className="text-sm text-slate-500">
-                            Selected service
-                        </p>
-
-                        <p className="mt-1 font-medium text-slate-900">
-                            {service?.name ||
-                                "Unknown service"}
-                        </p>
-                    </div>
+                <div className="history">
 
                     <div>
                         <p className="text-sm text-slate-500">
                             Joined at
                         </p>
 
-                        <p className="mt-1 font-medium text-slate-900">
+                        <p className="font-medium text-slate-900">
                             {new Date(
                                 token.createdAt
                             ).toLocaleString()}
@@ -616,7 +613,7 @@ function TokenDetails({ id, trackingKey }) {
                                 Called at
                             </p>
 
-                            <p className="mt-1 font-medium text-slate-900">
+                            <p className="font-medium text-slate-900">
                                 {new Date(
                                     token.calledAt
                                 ).toLocaleString()}
@@ -630,7 +627,7 @@ function TokenDetails({ id, trackingKey }) {
                                 Service started at
                             </p>
 
-                            <p className="mt-1 font-medium text-slate-900">
+                            <p className="font-medium text-slate-900">
                                 {new Date(
                                     token.startedAt
                                 ).toLocaleString()}
@@ -644,7 +641,7 @@ function TokenDetails({ id, trackingKey }) {
                                 Completed at
                             </p>
 
-                            <p className="mt-1 font-medium text-slate-900">
+                            <p className="font-medium text-slate-900">
                                 {new Date(
                                     token.completedAt
                                 ).toLocaleString()}
@@ -658,7 +655,7 @@ function TokenDetails({ id, trackingKey }) {
                                 Cancelled at
                             </p>
 
-                            <p className="mt-1 font-medium text-slate-900">
+                            <p className="font-medium text-slate-900">
                                 {new Date(
                                     token.cancelledAt
                                 ).toLocaleString()}
@@ -672,7 +669,7 @@ function TokenDetails({ id, trackingKey }) {
                                 Marked no-show at
                             </p>
 
-                            <p className="mt-1 font-medium text-slate-900">
+                            <p className="font-medium text-slate-900">
                                 {new Date(
                                     token.noShowAt
                                 ).toLocaleString()}
@@ -683,7 +680,7 @@ function TokenDetails({ id, trackingKey }) {
 
                 {/* Refresh information */}
 
-                <div className="mt-6 rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                <div className="border-t border-slate-200 pt-4 text-sm text-slate-500">
                     {lastUpdatedAt && (
                         <p>
                             Last updated:{" "}
@@ -704,7 +701,7 @@ function TokenDetails({ id, trackingKey }) {
                     type="button"
                     onClick={refreshToken}
                     disabled={cancelling || refreshing}
-                    className="mt-4 w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-medium hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 w-full btn secondary refresh"
                 >
                     {refreshing
                         ? "Refreshing..."
@@ -732,7 +729,7 @@ function TokenDetails({ id, trackingKey }) {
                                         type="button"
                                         onClick={handleCancel}
                                         disabled={cancelling}
-                                        className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                                        className="btn danger"
                                     >
                                         {cancelling
                                             ? "Cancelling..."
@@ -745,7 +742,7 @@ function TokenDetails({ id, trackingKey }) {
                                             setConfirmCancel(false)
                                         }
                                         disabled={cancelling}
-                                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+                                        className="btn secondary"
                                     >
                                         Keep token
                                     </button>
@@ -757,7 +754,7 @@ function TokenDetails({ id, trackingKey }) {
                                 onClick={() =>
                                     setConfirmCancel(true)
                                 }
-                                className="w-full rounded-lg border border-red-200 px-4 py-3 text-sm font-medium text-red-700 hover:bg-red-50"
+                                className="w-full btn quiet-danger"
                             >
                                 Cancel token
                             </button>
@@ -777,7 +774,7 @@ function TokenDetails({ id, trackingKey }) {
 
             {/* Private tracking link */}
 
-            <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
+            <div className="mt-6 px-1">
                 <h2 className="font-semibold text-slate-900">
                     Private tracking link
                 </h2>
@@ -817,7 +814,7 @@ function TokenDetails({ id, trackingKey }) {
                 <button
                     type="button"
                     onClick={copyTrackingLink}
-                    className="mt-3 w-full rounded-lg bg-blue-700 px-4 py-3 text-sm font-medium text-white hover:bg-blue-800"
+                    className="mt-3 btn secondary"
                 >
                     Copy tracking link
                 </button>
@@ -834,7 +831,7 @@ function TokenDetails({ id, trackingKey }) {
 
             <Link
                 to="/my-tokens"
-                className="mt-6 block text-center text-sm font-medium text-blue-700 hover:underline"
+                className="mt-6 block py-3 text-center text-sm font-medium text-brand hover:underline"
             >
                 View my tokens
             </Link>

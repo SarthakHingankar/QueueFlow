@@ -1,67 +1,46 @@
 import { Link } from "react-router-dom";
 
+const steps = [
+    ["Choose a service", "Check availability and compare estimated waiting times."],
+    ["Get your token", "Join the queue and save your private tracking link."],
+    ["Follow your turn", "Watch your status and go to your assigned counter when called."]
+];
+
 export default function Home() {
     return (
-        <section className="py-12 sm:py-20">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-blue-700">
-                Citizen Service Centre
-            </p>
-
-            <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl">
-                Less waiting. Better service.
-            </h1>
-
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-                Browse citizen services, join a queue remotely and
-                track your token without creating an account.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                    to="/services"
-                    className="rounded-lg bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800"
-                >
-                    Browse services
-                </Link>
-
-                <Link
-                    to="/my-tokens"
-                    className="rounded-lg border border-slate-300 bg-white px-6 py-3 font-medium text-slate-700 hover:bg-slate-100"
-                >
-                    My tokens
-                </Link>
+        <section>
+            <div className="intro">
+                <div>
+                    <p className="eyebrow">Citizen Service Centre</p>
+                    <h1>Join the queue<br /><span className="text-brand">before you arrive.</span></h1>
+                    <p className="max-w-md text-lg leading-relaxed text-slate-600">
+                        Check wait times, get a token and track your turn from anywhere. No account needed.
+                    </p>
+                    <div className="mt-7 flex flex-wrap gap-3">
+                        <Link to="/services" className="btn primary">
+                            Browse services
+                            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M4 12h16m-7-7 7 7-7 7"/>
+                            </svg>
+                        </Link>
+                        <Link to="/my-tokens" className="btn secondary">My tokens</Link>
+                    </div>
+                </div>
+                <img src="/centre.svg" alt="" width="560" height="360" />
             </div>
-
-            <div className="mt-16 grid gap-6 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <h2 className="font-semibold text-slate-900">
-                        Choose a service
-                    </h2>
-
-                    <p className="mt-2 text-sm text-slate-600">
-                        Find the assistance you need and check availability.
-                    </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <h2 className="font-semibold text-slate-900">
-                        Join the queue
-                    </h2>
-
-                    <p className="mt-2 text-sm text-slate-600">
-                        Generate your token remotely without registration.
-                    </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <h2 className="font-semibold text-slate-900">
-                        Track your token
-                    </h2>
-
-                    <p className="mt-2 text-sm text-slate-600">
-                        Check your status and return to saved tokens at any time.
-                    </p>
-                </div>
+            <div className="border-t border-slate-200 pt-8 sm:pt-10">
+                <h2 className="text-xl font-semibold">How it works</h2>
+                <ol className="steps">
+                    {steps.map(([title, body], index) => (
+                        <li key={title}>
+                            <span aria-hidden="true">{index + 1}</span>
+                            <div>
+                                <h3 className="font-semibold">{title}</h3>
+                                <p className="mt-1 text-sm leading-relaxed text-slate-600">{body}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
             </div>
         </section>
     );

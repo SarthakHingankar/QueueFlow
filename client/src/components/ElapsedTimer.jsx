@@ -42,13 +42,11 @@ export default function ElapsedTimer({
         elapsed > expectedDuration;
 
     return (
-        <div className="mt-5 border-t border-slate-200 pt-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                {label}
-            </p>
+        <div className={label ? "mt-5 border-t border-slate-200 pt-5" : "text-right"}>
+            {label && <p className="mb-2 text-sm text-slate-600">{label}</p>}
 
             <p
-                className={`mt-2 text-3xl font-semibold tabular-nums ${overdue ? "text-amber-700" : "text-slate-900"
+                className={`text-2xl font-semibold tabular-nums ${overdue ? "text-amber-700" : "text-slate-900"
                     }`}
             >
                 {formatElapsed(elapsed)}

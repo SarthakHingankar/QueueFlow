@@ -92,13 +92,11 @@ export default function Services() {
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-900">
-                        Available services
+                        Services
                     </h1>
 
                     <p className="mt-2 text-slate-600">
-                        Choose a service and check its
-                        estimated waiting time before
-                        joining the queue.
+                        Check availability and estimated wait times before joining a queue.
                     </p>
                 </div>
 
@@ -106,7 +104,7 @@ export default function Services() {
                     type="button"
                     onClick={refreshServices}
                     disabled={refreshing}
-                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="btn secondary refresh"
                 >
                     {refreshing
                         ? "Refreshing..."
@@ -156,7 +154,7 @@ export default function Services() {
             )}
 
             {loading && (
-                <div className="rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-500">
+                <div role="status" className="loading">
                     Loading services and waiting
                     time estimates...
                 </div>
@@ -172,7 +170,7 @@ export default function Services() {
                 )}
 
             {!loading && services.length > 0 && (
-                <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {services.map((service) => (
                         <ServiceCard
                             key={service._id}
